@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steps — Chronologie Personnelle, Cap Philippines &amp; Patrimoine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    // Configuration Tailwind pour le thème sombre profond et les accents lumineux
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Inter"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            void: '#040711',
+            abyss: '#070B16',
+            panel: '#0B1021',
+            cardDark: '#0D1326',
+            electric: '#38BDF8',
+            cobalt: '#2563EB',
+            ice: '#E2E8F0',
+            muted: '#94A3B8',
+            dim: '#64748B',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Fond sombre profond avec halo lumineux subtil */
+    body {
+      background-color: #040711;
+      background-image:
+        radial-gradient(circle at 50% 12%, rgba(37, 99, 235, 0.16), transparent 46%),
+        radial-gradient(circle at 50% 60%, rgba(56, 189, 248, 0.07), transparent 55%);
+      color: #E2E8F0;
+      min-height: 100vh;
+    }
+
+    /* Anneau lumineux autour du badge "Steps" */
+    .steps-ring {
+      background: conic-gradient(
+        from 180deg at 50% 50%,
+        rgba(56, 189, 248, 0.1) 0deg,
+        rgba(56, 189, 248, 0.78) 115deg,
+        rgba(148, 163, 184, 0.25) 215deg,
+        rgba(56, 189, 248, 0.6) 315deg,
+        rgba(56, 189, 248, 0.1) 360deg
+      );
+      box-shadow:
+        0 0 30px rgba(56, 189, 248, 0.18),
+        inset 0 0 18px rgba(37, 99, 235, 0.16);
+    }
+
+    /* Barre de défilement horizontale discrète */
+    .dark-scroll::-webkit-scrollbar {
+      height: 7px;
+    }
+    .dark-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 9999px;
+    }
+    .dark-scroll::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 9999px;
+    }
+    .dark-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.65);
+    }
+
+    @keyframes fadePanel {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .panel-anim {
+      animation: fadePanel 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-electric/25 selection:text-electric flex flex-col">
+
+  <!-- Conteneur principal -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-8 pt-8 sm:pt-11 pb-12 space-y-8">
+
+    <!-- En-tête supérieur avec le badge annulaire "Steps" -->
+    <header class="flex flex-col items-center text-center space-y-3">
+      <div class="steps-ring p-[1.5px] rounded-full inline-flex items-center justify-center">
+        <div class="bg-abyss/95 px-7 py-2.5 rounded-full flex items-center gap-2.5">
+          <span class="h-2 w-2 rounded-full bg-electric shadow-[0_0_10px_#38BDF8]"></span>
+          <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-white">
+            Steps
+          </h1>
+        </div>
+      </div>
+      <p class="text-xs sm:text-sm text-muted max-w-2xl">
+        Chronologie personnelle, santé, mobilité
+      </p>
+    </header>
+
+    <!-- Chronologie horizontale interactive -->
+    <section
+      aria-label="Chronologie horizontale des étapes"
+      class="bg-abyss/85 border border-slate-800/90 rounded-2xl p-4 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.55)]"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 text-xs text-muted">
+        <div class="flex items-center gap-2">
+          <span class="inline-block h-2 w-2 rounded-full bg-electric"></span>
+          <span>Cliquez sur une étape ou un nœud lumineux pour inspecter les détails et synchroniser les jauges.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="prev-step-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-cardDark border border-slate-700/80 text-ice hover:border-electric/60 hover:text-electric transition-colors cursor-pointer"
+          >
+            ← Étape préc.
+          </button>
+          <button
+            id="next-step-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg bg-cardDark border border-slate-700/80 text-ice hover:border-electric/60 hover:text-electric transition-colors cursor-pointer"
+          >
+            Étape suiv. →
+          </button>
+        </div>
+      </div>
+
+      <!-- Piste défilante -->
+      <div class="overflow-x-auto dark-scroll pb-3">
+        <div class="relative min-w-[960px] pt-2 pb-2 px-3">
+          <!-- Cartes des étapes -->
+          <div id="step-cards-row" class="grid grid-cols-5 gap-3.5"></div>
+
+          <!-- Tiges verticales -->
+          <div id="stem-lines-row" class="grid grid-cols-5 gap-3.5 h-8 pointer-events-none"></div>
+
+          <!-- Piste à micro-traits / points bleus et blancs + nœuds -->
+          <div class="relative h-9 flex items-center">
+            <div
+              id="micro-ruler-track"
+              class="w-full h-7 flex items-center justify-between px-2 overflow-hidden"
+              aria-hidden="true"
+            ></div>
+            <div
+              id="timeline-nodes-overlay"
+              class="absolute inset-0 grid grid-cols-5 gap-3.5 items-center pointer-events-none"
+            ></div>
+          </div>
+
+          <!-- Légendes sous les nœuds -->
+          <div id="node-captions-row" class="grid grid-cols-5 gap-3.5 mt-1 text-center"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panneau inférieur en deux colonnes -->
+    <section
+      id="two-column-panel"
+      aria-live="polite"
+      class="bg-abyss/85 border border-slate-800/90 rounded-2xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+    ></section>
+
+    <!-- Section des jauges et barres de progression mensuelles (0 à 36 mois) -->
+    <section
+      aria-label="Jauges et progression des compétences mois par mois"
+      class="bg-abyss/85 border border-slate-800/90 rounded-2xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-6"
+    >
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+        <div class="space-y-1">
+          <span class="text-[11px] uppercase tracking-widest font-semibold text-electric block">
+            Jauges de progression • 0 à 36 mois (5 déc. 2026 → Fin du cycle 3 ans)
+          </span>
+          <h2 class="text-lg sm:text-xl font-semibold text-white">
+            Évolution des compétences, de la santé et du patrimoine au fil des mois
+          </h2>
+          <p class="text-xs sm:text-sm text-muted">
+            Déplacez le curseur mensuel ou sélectionnez un jalon rapide pour observer la montée progressive de chaque axe.
+          </p>
+        </div>
+
+        <div
+          id="scrubber-readout"
+          class="bg-cardDark border border-slate-700/80 rounded-xl px-4 py-2.5 text-xs text-ice shrink-0 space-y-0.5"
+        ></div>
+      </div>
+
+      <!-- Barre de contrôle mensuelle & raccourcis -->
+      <div class="bg-cardDark/75 border border-slate-800/90 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <label for="month-scrubber" class="font-semibold text-white">
+            Curseur temporel (mois écoulés depuis le 5 décembre 2026)
+          </label>
+          <span id="month-scrubber-label" class="font-semibold text-electric">
+            Mois 0 • 5 déc. 2026
+          </span>
+        </div>
+
+        <input
+          id="month-scrubber"
+          type="range"
+          min="0"
+          max="36"
+          step="1"
+          value="0"
+          class="w-full accent-sky-400 cursor-pointer"
+        />
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button
+            type="button"
+            data-preset-month="0"
+            class="preset-month-btn px-2.5 py-1 rounded-md text-[11px] bg-abyss border border-slate-700/80 text-muted hover:text-electric hover:border-electric/60 transition-colors cursor-pointer"
+          >
+            M0 • 5 déc. 2026
+          </button>
+          <button
+            type="button"
+            data-preset-month="2"
+            class="preset-month-btn px-2.5 py-1 rounded-md text-[11px] bg-abyss border border-slate-700/80 text-muted hover:text-electric hover:border-electric/60 transition-colors cursor-pointer"
+          >
+            M2 • ~20 000 € (Vietnam)
+          </button>
+          <button
+            type="button"
+            data-preset-month="3"
+            class="preset-month-btn px-2.5 py-1 rounded-md text-[11px] bg-abyss border border-slate-700/80 text-muted hover:text-electric hover:border-electric/60 transition-colors cursor-pointer"
+          >
+            M3 • Départ &amp; Setup
+          </button>
+          <button
+            type="button"
+            data-preset-month="15"
+            class="preset-month-btn px-2.5 py-1 rounded-md text-[11px] bg-abyss border border-slate-700/80 text-muted hover:text-electric hover:border-electric/60 transition-colors cursor-pointer"
+          >
+            M15 • +1 an PH (Chirurgie)
+          </button>
+          <button
+            type="button"
+            data-preset-month="18"
+            class="preset-month-btn px-2.5 py-1 rounded-md text-[11px] bg-abyss border border-slate-700/80 text-muted hover:text-electric hover:border-electric/60 transition-colors cursor-pointer"
+          >
+            M18 • ~1 M€ visé
+          </button>
+          <button
+            type="button"
+            data-preset-month="36"
+            class="preset-month-btn px-2.5 py-1 rounded-md text-[11px] bg-abyss border border-slate-700/80 text-muted hover:text-electric hover:border-electric/60 transition-colors cursor-pointer"
+          >
+            M36 • 3–4 M€ &amp; 4 %
+          </button>
+        </div>
+      </div>
+
+      <!-- Grille des 6 jauges -->
+      <div id="skills-gauges-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+    </section>
+
+    <!-- Mentions & repères indicatifs en bas de page -->
+    <footer class="pt-2 pb-4 border-t border-slate-800/70 text-[11px] leading-relaxed text-dim space-y-1">
+      <p>
+        <strong class="text-muted font-medium">Repères indicatifs :</strong> Les montants et projections (dont ~1 500 € par
+        placement à ~90 % de marge, ~20 000 € en ~1–2 mois, ~1 000 000 € autour de ~18 mois puis 3 à 4 M€ sur 3 ans avec un
+        rendement cible de 4 %, soit ~120 000 € à 160 000 € / an brut théorique sur 3–4 M€) sont illustratifs et dépendent de
+        l’exécution, des marchés, de la fiscalité et des frais.
+      </p>
+      <p>
+        Toute décision liée à la santé, aux délais d’élimination après traitement (dont Roaccutane / isotrétinoïne) ou à un
+        programme chirurgical, ainsi qu’à la résidence fiscale, à la structuration (compte US / Stripe) et aux investissements,
+        doit être validée avec des professionnels compétents (médecin, expert-comptable ou fiscaliste, conseiller).
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    /**
+     * Données des 5 grandes étapes du parcours.
+     */
+    const TIMELINE_STEPS = [
+      {
+        id: 'vietnam-dec-2026',
+        shortTitle: 'Progression Vietnam',
+        shortSubtitle: '80–90 kg, allemand & 20 k€',
+        dateLabel: '5 déc. 2026 • ~1–2 mois',
+        anchorMonth: 0,
+        badge: 'Étape 1 / 5',
+        col1Heading: 'Santé, Langue & Système au Vietnam',
+        col1Lead:
+          'Point de départ le 5 décembre 2026 au Vietnam : perte de poids vers 80–90 kg sous sémaglutide/Ozempic, sport tous les matins, ajustement alimentaire et apprentissage de l’allemand via Pimsleur (cap B1/B2 visé en 90 jours).',
+        col1Bullets: [
+          'Perte de poids : objectif 80–90 kg avec sémaglutide / Ozempic, alimentation revue et sport matinal.',
+          'Allemand : pratique régulière avec Pimsleur pour viser le niveau B1 / B2 en ~90 jours.',
+          'Système d’acquisition/production (~1 500 € / placement, ~90 % de marge) : montée vers ~20 000 € en ~1–2 mois.'
+        ],
+        col2Heading: 'Budgets & Préparation du Départ',
+        col2Lead:
+          'Consolider ~20 000 € et une stabilité d’environ 1 an sur le système avant de quitter le Vietnam.',
+        col2Bullets: [
+          'Palier visé : ~20 000 € encaissés en ~1–2 mois au Vietnam.',
+          'Horizon système estimé : ~1 an de fonctionnement avant épuisement/renouvellement.',
+          'Report du projet chirurgie en Thaïlande d’au moins 1 an (délai lié au Roaccutane / isotrétinoïne).'
+        ]
+      },
+      {
+        id: 'depart-vietnam-transition',
+        shortTitle: 'Départ Vietnam & Setup',
+        shortSubtitle: 'Mac 1 500 €, casque 300 €, 1 k€/mois',
+        dateLabel: 'Transition • ~Mois 2–3',
+        anchorMonth: 3,
+        badge: 'Étape 2 / 5',
+        col1Heading: 'Équipement, Famille & Nouveaux Axes',
+        col1Lead:
+          'Au moment de quitter le Vietnam : achat du matériel informatique/audio, mise en place du soutien familial mensuel et démarrage du piano, des études en ligne et de la vie de couple.',
+        col1Bullets: [
+          'Achat d’un Mac (~1 500 €) et d’un casque Apple (~300 €), soit ~1 800 € d’équipement.',
+          'Virement mensuel d’environ 1 000 € mis en place pour les parents.',
+          'Démarrage des cours en ligne d’université américaine (~8 000–10 000 € / an ou formules à rentrées mensuelles), du piano et d’une relation / copine.'
+        ],
+        col2Heading: 'Encaissement US / Stripe & Résidence Fiscale',
+        col2Lead:
+          'Réduire la friction administrative/bancaire française tout en structurant l’encaissement et la résidence fiscale.',
+        col2Bullets: [
+          'Ouverture d’un compte bancaire américain pour encaisser les paiements via Stripe.',
+          'Adaptation de la résidence fiscale au lieu de résidence réel.',
+          'Validation indispensable avec un expert-comptable ou fiscaliste.'
+        ]
+      },
+      {
+        id: 'philippines-cap-3-ans',
+        shortTitle: 'Installation Philippines',
+        shortSubtitle: 'Bachelor, piano G5–6, 3 langues',
+        dateLabel: 'Arrivée Philippines • Cycle 3 ans',
+        anchorMonth: 3,
+        badge: 'Étape 3 / 5',
+        col1Heading: 'Bachelor, Piano Grade 5–6 & 3 Langues',
+        col1Lead:
+          'Installation aux Philippines (ex. Manille) avec des objectifs précis sur un cycle de 3 ans pour structurer son niveau académique, musical et linguistique.',
+        col1Bullets: [
+          'Études en ligne : obtention d’un Bachelor sur un cycle de 3 ans.',
+          'Piano : 3 ans de pratique régulière pour viser idéalement un niveau Grade 5 à Grade 6.',
+          'Langues : progression continue sur l’allemand, l’espagnol et le russe.'
+        ],
+        col2Heading: 'Montée en Patrimoine (1 M€ → 3–4 M€)',
+        col2Lead:
+          'Accélération patrimoniale avec un jalon autour de ~1 000 000 € vers ~18 mois et un objectif de 3 à 4 millions d’euros en 3 ans.',
+        col2Bullets: [
+          'Jalons : ~20 000 € au départ, puis ~1 000 000 € autour de ~18 mois en rythme soutenu.',
+          'Objectif à 3 ans : 3 à 4 millions d’euros de patrimoine cumulé.',
+          'Placement progressif visant un rendement de 4 % (~120 000 € à 160 000 € / an brut théorique sur 3–4 M€, hors fiscalité, inflation et volatilité).'
+        ]
+      },
+      {
+        id: 'plus-1-an-chirurgie',
+        shortTitle: '+1 An PH — Chirurgie',
+        shortSubtitle: 'Programme en étapes après 1 an PH',
+        dateLabel: '+1 an aux Philippines (Mois 15)',
+        anchorMonth: 15,
+        badge: 'Étape 4 / 5',
+        col1Heading: 'Démarrage du Programme Chirurgical',
+        col1Lead:
+          'Lancement du programme de chirurgie en plusieurs étapes 1 an après l’arrivée aux Philippines, une fois le délai d’élimination des produits respecté.',
+        col1Bullets: [
+          'Déclenchement fixé à +1 an après l’installation aux Philippines.',
+          'Respect du temps nécessaire pour que les produits / traitements (dont Roaccutane) quittent l’organisme.',
+          'Avis et suivi médical requis à chaque phase.'
+        ],
+        col2Heading: 'Organisation par Étapes & Convalescence',
+        col2Lead:
+          'Planifier les interventions de manière échelonnée sans interrompre la progression sur les objectifs clés.',
+        col2Bullets: [
+          'Programme découpé en plusieurs étapes avec temps de récupération.',
+          'Maintien des cours du Bachelor en ligne, du piano et du pilotage financier.',
+          'Adaptation du rythme de travail et de déplacement selon les phases de soin.'
+        ]
+      },
+      {
+        id: 'bilan-3-ans-rente-4-pct',
+        shortTitle: 'Bilan 3 Ans — Rente 4 %',
+        shortSubtitle: '3–4 M€, placement 4 % & diplôme',
+        dateLabel: 'Fin du cycle 3 ans (Mois 36)',
+        anchorMonth: 36,
+        badge: 'Étape 5 / 5',
+        col1Heading: 'Bachelor Validé, Piano & Langues',
+        col1Lead:
+          'À l’issue des 3 années aux Philippines, concrétisation des caps académiques, artistiques et personnels.',
+        col1Bullets: [
+          'Bachelor en ligne bouclé sur le cycle complet de 3 ans.',
+          'Piano autour du Grade 5–6 et avancée notable sur l’allemand, l’espagnol et le russe.',
+          'Poursuite du soutien mensuel aux parents (~1 000 € / mois) et stabilité de vie.'
+        ],
+        col2Heading: 'Patrimoine 3–4 M€ & Rendement 4 %',
+        col2Lead:
+          'Capital consolidé entre 3 et 4 millions d’euros, placé avec un objectif de rendement de 4 %.',
+        col2Bullets: [
+          'Patrimoine visé à 3 ans : 3 à 4 millions d’euros.',
+          'Rendement cible de 4 % (~120 000 € à 160 000 € / an brut théorique sur 3–4 M€, à ajuster selon impôts, inflation et risque).',
+          'Revue périodique de l’allocation avec un conseiller et un fiscaliste.'
+        ]
+      }
+    ];
+
+    const FRENCH_MONTHS_SHORT = [
+      'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin',
+      'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'
+    ];
+
+    let selectedStepIndex = 0;
+
+    // Récupération sécurisée des éléments DOM
+    const stepCardsRow = document.getElementById('step-cards-row');
+    const stemLinesRow = document.getElementById('stem-lines-row');
+    const microRulerTrack = document.getElementById('micro-ruler-track');
+    const timelineNodesOverlay = document.getElementById('timeline-nodes-overlay');
+    const nodeCaptionsRow = document.getElementById('node-captions-row');
+    const twoColumnPanel = document.getElementById('two-column-panel');
+    const prevStepBtn = document.getElementById('prev-step-btn');
+    const nextStepBtn = document.getElementById('next-step-btn');
+    const monthScrubber = document.getElementById('month-scrubber');
+    const monthScrubberLabel = document.getElementById('month-scrubber-label');
+    const scrubberReadout = document.getElementById('scrubber-readout');
+    const skillsGaugesGrid = document.getElementById('skills-gauges-grid');
+    const presetButtons = document.querySelectorAll('.preset-month-btn');
+
+    /**
+     * Formate un mois (0 = décembre 2026) en libellé lisible.
+     */
+    function formatMonthLabel(monthIndex) {
+      const m = Math.max(0, Math.min(36, Number(monthIndex) || 0));
+      if (m === 0) {
+        return 'Mois 0 • 5 déc. 2026';
+      }
+      const totalMonthsFromJan2026 = 11 + m; // déc. 2026 = 11
+      const year = 2026 + Math.floor(totalMonthsFromJan2026 / 12);
+      const monthIdx = totalMonthsFromJan2026 % 12;
+      return `Mois ${m} • ${FRENCH_MONTHS_SHORT[monthIdx]} ${year}`;
+    }
+
+    /**
+     * Génère la piste horizontale à micro-traits / points bleus et blancs.
+     */
+    function renderMicroRuler() {
+      if (!microRulerTrack) return;
+      const totalTicks = 96;
+      const html = [];
+      for (let i = 0; i < totalTicks; i++) {
+        const ratio = i / (totalTicks - 1);
+        const isBlue = ratio <= 0.72;
+        const isMajor = i % 8 === 0;
+        const heightClass = isMajor ? 'h-4' : i % 2 === 0 ? 'h-2.5' : 'h-1.5';
+        const colorClass = isBlue
+          ? isMajor
+            ? 'bg-electric shadow-[0_0_6px_rgba(56,189,248,0.75)]'
+            : 'bg-sky-400/75'
+          : isMajor
+          ? 'bg-slate-200'
+          : 'bg-slate-400/65';
+        html.push(`<span class="w-[2px] ${heightClass} ${colorClass} rounded-full shrink-0"></span>`);
+      }
+      microRulerTrack.innerHTML = html.join('');
+    }
+
+    /**
+     * Affiche les cartes, tiges, nœuds et légendes de la chronologie.
+     */
+    function renderTimeline() {
+      if (!stepCardsRow || !stemLinesRow || !timelineNodesOverlay || !nodeCaptionsRow) return;
+
+      stepCardsRow.innerHTML = TIMELINE_STEPS.map((step, idx) => {
+        const isActive = idx === selectedStepIndex;
+        return `
+          <button
+            type="button"
+            data-step-index="${idx}"
+            aria-pressed="${isActive}"
+            class="timeline-step-trigger text-left p-3.5 rounded-xl border transition-all duration-200 cursor-pointer flex flex-col justify-between gap-1.5 ${
+              isActive
+                ? 'bg-panel border-electric shadow-[0_0_24px_rgba(56,189,248,0.22)] -translate-y-0.5'
+                : 'bg-cardDark/80 border-slate-800 hover:border-slate-600'
+            }"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-semibold uppercase tracking-wider ${
+                isActive ? 'text-electric' : 'text-dim'
+              }">${step.badge}</span>
+              <span class="h-2 w-2 rounded-full ${
+                isActive ? 'bg-electric shadow-[0_0_8px_#38BDF8]' : 'bg-slate-600'
+              }"></span>
+            </div>
+            <div class="text-xs sm:text-sm font-semibold text-white leading-snug">
+              ${step.shortTitle}
+            </div>
+            <div class="text-[11px] text-muted leading-tight">
+              ${step.shortSubtitle}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      stemLinesRow.innerHTML = TIMELINE_STEPS.map((_, idx) => {
+        const isActive = idx === selectedStepIndex;
+        return `
+          <div class="flex justify-center h-full">
+            <div class="w-[1.5px] h-full ${
+              isActive
+                ? 'bg-gradient-to-b from-electric to-sky-300 shadow-[0_0_8px_rgba(56,189,248,0.7)]'
+                : 'bg-slate-700/80'
+            }"></div>
+          </div>
+        `;
+      }).join('');
+
+      timelineNodesOverlay.innerHTML = TIMELINE_STEPS.map((step, idx) => {
+        const isActive = idx === selectedStepIndex;
+        return `
+          <div class="flex justify-center">
+            <button
+              type="button"
+              data-step-index="${idx}"
+              aria-label="Sélectionner ${step.shortTitle}"
+              class="timeline-step-trigger pointer-events-auto rounded-full transition-all duration-200 cursor-pointer flex items-center justify-center ${
+                isActive
+                  ? 'w-5 h-5 bg-white border-[3px] border-electric shadow-[0_0_16px_#38BDF8]'
+                  : 'w-3.5 h-3.5 bg-electric/85 border-2 border-void hover:scale-125'
+              }"
+            ></button>
+          </div>
+        `;
+      }).join('');
+
+      nodeCaptionsRow.innerHTML = TIMELINE_STEPS.map((step, idx) => {
+        const isActive = idx === selectedStepIndex;
+        return `
+          <div class="text-[11px] truncate px-1 ${
+            isActive ? 'text-electric font-medium' : 'text-dim'
+          }">
+            ${step.dateLabel}
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.timeline-step-trigger').forEach((el) => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.getAttribute('data-step-index'));
+          if (!Number.isNaN(idx)) {
+            selectStep(idx, true);
+          }
+        });
+      });
+    }
+
+    /**
+     * Met à jour le panneau à deux colonnes selon l'étape sélectionnée.
+     */
+    function renderTwoColumnPanel() {
+      if (!twoColumnPanel) return;
+      const step = TIMELINE_STEPS[selectedStepIndex] || TIMELINE_STEPS[0];
+
+      const renderBullets = (items) =>
+        items
+          .map(
+            (item) => `
+              <li class="flex items-start gap-2.5 text-xs sm:text-sm text-ice/90 leading-relaxed">
+                <span class="mt-1.5 h-1.5 w-1.5 rounded-full bg-electric shrink-0"></span>
+                <span>${item}</span>
+              </li>
+            `
+          )
+          .join('');
+
+      twoColumnPanel.innerHTML = `
+        <div class="panel-anim space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-800">
+            <div>
+              <span class="text-[11px] uppercase tracking-widest font-semibold text-electric">
+                ${step.badge} • ${step.dateLabel}
+              </span>
+              <h2 class="text-lg sm:text-xl font-semibold text-white mt-0.5">
+                ${step.shortTitle}
+              </h2>
+            </div>
+            <span class="text-xs px-3 py-1 rounded-full bg-cardDark border border-slate-700/80 text-muted">
+              ${step.shortSubtitle}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7">
+            <div class="bg-cardDark/75 border border-slate-800/90 rounded-xl p-4 sm:p-5 space-y-3">
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-sky-300 block">
+                Axe 1 — Vie personnelle &amp; progression
+              </span>
+              <h3 class="text-base font-semibold text-white">
+                ${step.col1Heading}
+              </h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                ${step.col1Lead}
+              </p>
+              <ul class="space-y-2.5 pt-1">
+                ${renderBullets(step.col1Bullets)}
+              </ul>
+            </div>
+
+            <div class="bg-cardDark/75 border border-slate-800/90 rounded-xl p-4 sm:p-5 space-y-3">
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-sky-300 block">
+                Axe 2 — Budgets, structure &amp; patrimoine
+              </span>
+              <h3 class="text-base font-semibold text-white">
+                ${step.col2Heading}
+              </h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">
+                ${step.col2Lead}
+              </p>
+              <ul class="space-y-2.5 pt-1">
+                ${renderBullets(step.col2Bullets)}
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Calcule les valeurs (%) et libellés des 6 jauges pour un mois donné (0..36).
+     */
+    function computeGauges(m) {
+      // 1. Perte de poids & discipline matinale (objectif 80-90 kg + sémaglutide/Ozempic)
+      let weightPct = 15;
+      let weightDesc = 'M0 : démarrage sémaglutide/Ozempic, sport matinal & alimentation (cap 80–90 kg)';
+      if (m <= 3) {
+        weightPct = Math.round(15 + (m / 3) * 65); // 15% -> 80% en ~2–3 mois
+        weightDesc =
+          m >= 2
+            ? 'Palier 80–90 kg visé en 2–3 mois avec régularité alimentaire & matinale'
+            : 'Phase initiale vers 80–90 kg (sémaglutide/Ozempic + sport quotidien)';
+      } else {
+        weightPct = Math.min(100, Math.round(80 + ((m - 3) / 33) * 20));
+        weightDesc = 'Maintien de la forme, de l’hygiène de vie et de la routine quotidienne';
+      }
+
+      // 2. Langues : Allemand (Pimsleur -> B1/B2 en ~90j) + Espagnol & Russe (cycle 3 ans)
+      let langPct = 10;
+      let langDesc = 'Allemand Pimsleur engagé (cap B1/B2 visé en 90 jours)';
+      if (m <= 3) {
+        langPct = Math.round(10 + (m / 3) * 32); // 10% -> 42%
+        langDesc =
+          m === 3
+            ? 'Allemand cap B1/B2 en fin de sprint 90j ; Espagnol & Russe amorcés'
+            : 'Sprint allemand Pimsleur vers B1/B2 (90 jours)';
+      } else {
+        langPct = Math.min(96, Math.round(42 + ((m - 3) / 33) * 54));
+        langDesc =
+          m < 18
+            ? 'Allemand consolidé + montée progressive en Espagnol et Russe'
+            : 'Progression avancée sur Allemand, Espagnol et Russe';
+      }
+
+      // 3. Piano (objectif Grade 5 à Grade 6 sur 3 ans après le départ du Vietnam)
+      let pianoPct = 0;
+      let pianoDesc = 'Démarrage prévu dès la transition après le départ du Vietnam';
+      if (m >= 3) {
+        pianoPct = Math.min(92, Math.round(((m - 3) / 33) * 92));
+        if (m < 12) {
+          pianoDesc = 'Fondations techniques & régularité au piano (cap Grade 1–2)';
+        } else if (m < 24) {
+          pianoDesc = 'Progression intermédiaire vers le répertoire Grade 3–4';
+        } else {
+          pianoDesc = 'Cap Grade 5 à Grade 6 visé sur la durée des 3 ans';
+        }
+      }
+
+      // 4. Études en ligne / Bachelor université américaine (3 ans = 33 mois effectifs post-M3)
+      let bachelorPct = 0;
+      let bachelorDesc = '0 % — Lancement du Bachelor en ligne après le départ du Vietnam';
+      if (m >= 3) {
+        bachelorPct = Math.min(100, Math.round(((m - 3) / 33) * 100));
+        bachelorDesc =
+          bachelorPct >= 100
+            ? '100 % — Cycle de 3 ans du Bachelor en ligne complété'
+            : `${bachelorPct} % du cycle Bachelor (3 ans d’études en ligne)`;
+      }
+
+      // 5. Chirurgie (report 1 an après Roaccutane -> démarre +1 an après arrivée aux Philippines, soit M15)
+      let surgeryPct = 10;
+      let surgeryDesc = 'Reportée : délai de sécurité / élimination post-Roaccutane avant chirurgie';
+      if (m < 15) {
+        surgeryPct = Math.round(10 + (m / 15) * 35); // 10% -> 45% (attente & préparation)
+        surgeryDesc = `Phase d’attente / élimination avant démarrage à +1 an aux Philippines (M15)`;
+      } else {
+        surgeryPct = Math.min(100, Math.round(45 + ((m - 15) / 21) * 55));
+        surgeryDesc =
+          m === 15
+            ? 'Démarrage du programme chirurgical en étapes (+1 an aux Philippines)'
+            : 'Déroulement du programme chirurgical en plusieurs étapes & suivi';
+      }
+
+      // 6. Patrimoine & Rente (20 k€ à ~2 mois -> ~1 M€ vers ~18 mois -> 3–4 M€ sur 3 ans à 4 % cible)
+      let wealthPct = 4;
+      let wealthDesc = 'Montée vers le premier palier de ~20 000 € (~1–2 mois)';
+      if (m <= 2) {
+        wealthPct = Math.round(4 + (m / 2) * 8); // ~12% à 20 k€
+        wealthDesc = m === 2 ? 'Palier ~20 000 € atteint au Vietnam' : 'Progression vers ~20 000 €';
+      } else if (m <= 18) {
+        wealthPct = Math.round(12 + ((m - 2) / 16) * 23); // 12% -> 35% (~1 M€ sur cible 3–4 M€)
+        wealthDesc =
+          m >= 17
+            ? 'Jalon ~1 000 000 € visé autour de ~18 mois'
+            : 'Cap vers ~1 000 000 € (~18 mois) avec marge ~90 %';
+      } else {
+        wealthPct = Math.min(100, Math.round(35 + ((m - 18) / 18) * 65));
+        wealthDesc =
+          m >= 34
+            ? 'Objectif 3–4 M€ visé à 3 ans • placement cible à 4 % de rendement'
+            : 'Capitalisation vers 3–4 M€ & mise en place du placement à 4 %';
+      }
+
+      return [
+        {
+          id: 'weight',
+          title: 'Santé, Poids & Routine (80–90 kg)',
+          subtitle: 'Sémaglutide/Ozempic • Sport matinal',
+          percent: weightPct,
+          desc: weightDesc,
+          gradient: 'from-sky-400 to-cyan-300'
+        },
+        {
+          id: 'languages',
+          title: 'Langues (Allemand, Espagnol, Russe)',
+          subtitle: 'Pimsleur B1/B2 (90j) → 3 langues',
+          percent: langPct,
+          desc: langDesc,
+          gradient: 'from-blue-500 to-sky-400'
+        },
+        {
+          id: 'piano',
+          title: 'Piano (Objectif Grade 5–6)',
+          subtitle: 'Cycle de 3 ans',
+          percent: pianoPct,
+          desc: pianoDesc,
+          gradient: 'from-indigo-400 to-sky-400'
+        },
+        {
+          id: 'bachelor',
+          title: 'Bachelor Université US en Ligne',
+          subtitle: 'Cycle de 3 ans (~8–10 k€ / an)',
+          percent: bachelorPct,
+          desc: bachelorDesc,
+          gradient: 'from-cyan-400 to-sky-300'
+        },
+        {
+          id: 'surgery',
+          title: 'Programme Chirurgie (+1 An PH)',
+          subtitle: 'Après délai post-Roaccutane',
+          percent: surgeryPct,
+          desc: surgeryDesc,
+          gradient: 'from-sky-400 to-blue-500'
+        },
+        {
+          id: 'wealth',
+          title: 'Patrimoine (20 k€ → 1 M€ → 3–4 M€)',
+          subtitle: 'Rendement cible 4 % sur 3–4 M€',
+          percent: wealthPct,
+          desc: wealthDesc,
+          gradient: 'from-amber-400 to-sky-300'
+        }
+      ];
+    }
+
+    /**
+     * Met à jour les 6 jauges visuelles et l'affichage du mois actif.
+     */
+    function renderGauges() {
+      if (!monthScrubber || !monthScrubberLabel || !scrubberReadout || !skillsGaugesGrid) return;
+
+      const m = Math.max(0, Math.min(36, parseInt(monthScrubber.value, 10) || 0));
+      const activeStep = TIMELINE_STEPS[selectedStepIndex] || TIMELINE_STEPS[0];
+      const formattedDate = formatMonthLabel(m);
+
+      monthScrubberLabel.textContent = formattedDate;
+      scrubberReadout.innerHTML = `
+        <div class="font-semibold text-white">${formattedDate}</div>
+        <div class="text-[11px] text-muted">Étape sélectionnée : <span class="text-electric">${activeStep.shortTitle}</span></div>
+      `;
+
+      const gauges = computeGauges(m);
+      skillsGaugesGrid.innerHTML = gauges
+        .map(
+          (g) => `
+            <div class="bg-cardDark/80 border border-slate-800/90 rounded-xl p-4 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-white">${g.title}</h3>
+                  <p class="text-[11px] text-dim mt-0.5">${g.subtitle}</p>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full border border-sky-400/30 bg-sky-400/10 text-sky-300 shrink-0">
+                  ${g.percent} %
+                </span>
+              </div>
+
+              <div
+                class="w-full h-2.5 bg-slate-900 border border-slate-800 rounded-full overflow-hidden"
+                role="progressbar"
+                aria-label="${g.title}"
+                aria-valuenow="${g.percent}"
+                aria-valuemin="0"
+                aria-valuemax="100"
+              >
+                <div
+                  class="h-full rounded-full bg-gradient-to-r ${g.gradient} transition-all duration-300 ease-out"
+                  style="width: ${g.percent}%;"
+                ></div>
+              </div>
+
+              <p class="text-xs text-muted leading-snug">
+                ${g.desc}
+              </p>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    /**
+     * Sélectionne une étape (0..4) et synchronise éventuellement le curseur mensuel.
+     */
+    function selectStep(index, syncMonth = true) {
+      const clamped = Math.max(0, Math.min(TIMELINE_STEPS.length - 1, Number(index) || 0));
+      selectedStepIndex = clamped;
+
+      if (syncMonth && monthScrubber) {
+        monthScrubber.value = String(TIMELINE_STEPS[clamped].anchorMonth);
+      }
+
+      renderTimeline();
+      renderTwoColumnPanel();
+      renderGauges();
+    }
+
+    // Écouteurs d'événements sécurisés
+    if (prevStepBtn) {
+      prevStepBtn.addEventListener('click', () => {
+        selectStep(selectedStepIndex - 1, true);
+      });
+    }
+
+    if (nextStepBtn) {
+      nextStepBtn.addEventListener('click', () => {
+        selectStep(selectedStepIndex + 1, true);
+      });
+    }
+
+    if (monthScrubber) {
+      monthScrubber.addEventListener('input', () => {
+        const m = Math.max(0, Math.min(36, parseInt(monthScrubber.value, 10) || 0));
+
+        // Ajuste l'étape active la plus proche sans forcer le retour du curseur
+        let bestIdx = 0;
+        let bestDist = Math.abs(TIMELINE_STEPS[0].anchorMonth - m);
+        for (let i = 1; i < TIMELINE_STEPS.length; i++) {
+          const dist = Math.abs(TIMELINE_STEPS[i].anchorMonth - m);
+          if (dist <= bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+          }
+        }
+
+        if (bestIdx !== selectedStepIndex) {
+          selectedStepIndex = bestIdx;
+          renderTimeline();
+          renderTwoColumnPanel();
+        }
+        renderGauges();
+      });
+    }
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetMonth = Number(btn.getAttribute('data-preset-month'));
+        if (!Number.isNaN(targetMonth) && monthScrubber) {
+          monthScrubber.value = String(Math.max(0, Math.min(36, targetMonth)));
+          monthScrubber.dispatchEvent(new Event('input'));
+        }
+      });
+    });
+
+    // Initialisation propre au chargement
+    renderMicroRuler();
+    selectStep(0, true);
+  </script>
+</body>
+</html>
