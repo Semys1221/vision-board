@@ -175,6 +175,71 @@
       class="bg-abyss/85 border border-slate-800/90 rounded-2xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
     ></section>
 
+    <!-- Section des destinations prévues (Pre-surgery & Post-surgery) -->
+    <section
+      id="destinations-section"
+      aria-label="Destinations prévues avant et après chirurgie"
+      class="bg-abyss/85 border border-slate-800/90 rounded-2xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-6"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-800">
+        <div class="space-y-1">
+          <span class="text-[11px] uppercase tracking-widest font-semibold text-electric block">
+            Mobilité &amp; Itinéraire • Calendrier chirurgical
+          </span>
+          <h2 class="text-lg sm:text-xl font-semibold text-white">
+            Destinations prévues (Pre-surgery &amp; Post-surgery)
+          </h2>
+          <p class="text-xs sm:text-sm text-muted">
+            Répartition des étapes de voyage selon la phase préparatoire (avant chirurgie) et la phase suivante (après chirurgie).
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <span class="text-xs px-3 py-1.5 rounded-full bg-cardDark border border-slate-700/80 text-ice">
+            8 destinations prévues
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7">
+        <!-- Colonne Pre-surgery -->
+        <div class="bg-cardDark/75 border border-slate-800/90 rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-sky-300">
+              Phase 1 • Pre-surgery
+            </span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sky-400/10 border border-sky-400/30 text-sky-300 font-medium">
+              2 destinations
+            </span>
+          </div>
+
+          <h3 class="text-base font-semibold text-white">
+            Destinations avant chirurgie
+          </h3>
+
+          <ul id="pre-surgery-list" class="space-y-2.5"></ul>
+        </div>
+
+        <!-- Colonne Post-surgery -->
+        <div class="bg-cardDark/75 border border-slate-800/90 rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider font-semibold text-amber-300">
+              Phase 2 • Post-surgery
+            </span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 font-medium">
+              6 destinations
+            </span>
+          </div>
+
+          <h3 class="text-base font-semibold text-white">
+            Destinations après chirurgie
+          </h3>
+
+          <ul id="post-surgery-list" class="space-y-2.5"></ul>
+        </div>
+      </div>
+    </section>
+
     <!-- Section des jauges et barres de progression mensuelles (0 à 36 mois) -->
     <section
       aria-label="Jauges et progression des compétences mois par mois"
@@ -288,6 +353,24 @@
   </main>
 
   <script>
+    /**
+     * Données des destinations prévues : Pre-surgery et Post-surgery.
+     */
+    const PLANNED_DESTINATIONS = {
+      preSurgery: [
+        { name: 'Abidjan', note: 'Étape pré-chirurgicale' },
+        { name: 'Manille', note: 'Étape pré-chirurgicale' }
+      ],
+      postSurgery: [
+        { name: 'République dominicaine (Rep Dom)', note: 'Étape post-chirurgicale' },
+        { name: 'Berlin', note: 'Étape post-chirurgicale' },
+        { name: 'Panama', note: 'Étape post-chirurgicale' },
+        { name: 'Bucarest (Bucharest)', note: 'Étape post-chirurgicale' },
+        { name: 'France', note: 'Étape post-chirurgicale' },
+        { name: 'États-Unis (USA)', note: 'Étape post-chirurgicale' }
+      ]
+    };
+
     /**
      * Données des 5 grandes étapes du parcours.
      */
@@ -428,6 +511,8 @@
     const timelineNodesOverlay = document.getElementById('timeline-nodes-overlay');
     const nodeCaptionsRow = document.getElementById('node-captions-row');
     const twoColumnPanel = document.getElementById('two-column-panel');
+    const preSurgeryList = document.getElementById('pre-surgery-list');
+    const postSurgeryList = document.getElementById('post-surgery-list');
     const prevStepBtn = document.getElementById('prev-step-btn');
     const nextStepBtn = document.getElementById('next-step-btn');
     const monthScrubber = document.getElementById('month-scrubber');
@@ -435,6 +520,34 @@
     const scrubberReadout = document.getElementById('scrubber-readout');
     const skillsGaugesGrid = document.getElementById('skills-gauges-grid');
     const presetButtons = document.querySelectorAll('.preset-month-btn');
+
+    /**
+     * Affiche la section des destinations (Pre-surgery et Post-surgery).
+     */
+    function renderDestinationsSection() {
+      const renderItems = (items, dotClass) =>
+        items
+          .map(
+            (dest, index) => `
+              <li class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg bg-abyss/80 border border-slate-800/90 text-xs sm:text-sm text-ice">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="h-2 w-2 rounded-full ${dotClass} shrink-0"></span>
+                  <span class="font-medium text-white truncate">${dest.name}</span>
+                </div>
+                <span class="text-[11px] text-dim shrink-0">#${index + 1}</span>
+              </li>
+            `
+          )
+          .join('');
+
+      if (preSurgeryList) {
+        preSurgeryList.innerHTML = renderItems(PLANNED_DESTINATIONS.preSurgery, 'bg-electric shadow-[0_0_8px_#38BDF8]');
+      }
+
+      if (postSurgeryList) {
+        postSurgeryList.innerHTML = renderItems(PLANNED_DESTINATIONS.postSurgery, 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.75)]');
+      }
+    }
 
     /**
      * Formate un mois (0 = décembre 2026) en libellé lisible.
@@ -641,7 +754,7 @@
       let weightPct = 15;
       let weightDesc = 'M0 : démarrage sémaglutide/Ozempic, sport matinal & alimentation (cap 80–90 kg)';
       if (m <= 3) {
-        weightPct = Math.round(15 + (m / 3) * 65); // 15% -> 80% en ~2–3 mois
+        weightPct = Math.round(15 + (m / 3) * 65);
         weightDesc =
           m >= 2
             ? 'Palier 80–90 kg visé en 2–3 mois avec régularité alimentaire & matinale'
@@ -655,7 +768,7 @@
       let langPct = 10;
       let langDesc = 'Allemand Pimsleur engagé (cap B1/B2 visé en 90 jours)';
       if (m <= 3) {
-        langPct = Math.round(10 + (m / 3) * 32); // 10% -> 42%
+        langPct = Math.round(10 + (m / 3) * 32);
         langDesc =
           m === 3
             ? 'Allemand cap B1/B2 en fin de sprint 90j ; Espagnol & Russe amorcés'
@@ -697,8 +810,8 @@
       let surgeryPct = 10;
       let surgeryDesc = 'Reportée : délai de sécurité / élimination post-Roaccutane avant chirurgie';
       if (m < 15) {
-        surgeryPct = Math.round(10 + (m / 15) * 35); // 10% -> 45% (attente & préparation)
-        surgeryDesc = `Phase d’attente / élimination avant démarrage à +1 an aux Philippines (M15)`;
+        surgeryPct = Math.round(10 + (m / 15) * 35);
+        surgeryDesc = 'Phase d’attente / élimination avant démarrage à +1 an aux Philippines (M15)';
       } else {
         surgeryPct = Math.min(100, Math.round(45 + ((m - 15) / 21) * 55));
         surgeryDesc =
@@ -711,10 +824,10 @@
       let wealthPct = 4;
       let wealthDesc = 'Montée vers le premier palier de ~20 000 € (~1–2 mois)';
       if (m <= 2) {
-        wealthPct = Math.round(4 + (m / 2) * 8); // ~12% à 20 k€
+        wealthPct = Math.round(4 + (m / 2) * 8);
         wealthDesc = m === 2 ? 'Palier ~20 000 € atteint au Vietnam' : 'Progression vers ~20 000 €';
       } else if (m <= 18) {
-        wealthPct = Math.round(12 + ((m - 2) / 16) * 23); // 12% -> 35% (~1 M€ sur cible 3–4 M€)
+        wealthPct = Math.round(12 + ((m - 2) / 16) * 23);
         wealthDesc =
           m >= 17
             ? 'Jalon ~1 000 000 € visé autour de ~18 mois'
@@ -866,7 +979,6 @@
       monthScrubber.addEventListener('input', () => {
         const m = Math.max(0, Math.min(36, parseInt(monthScrubber.value, 10) || 0));
 
-        // Ajuste l'étape active la plus proche sans forcer le retour du curseur
         let bestIdx = 0;
         let bestDist = Math.abs(TIMELINE_STEPS[0].anchorMonth - m);
         for (let i = 1; i < TIMELINE_STEPS.length; i++) {
@@ -897,6 +1009,7 @@
     });
 
     // Initialisation propre au chargement
+    renderDestinationsSection();
     renderMicroRuler();
     selectStep(0, true);
   </script>
