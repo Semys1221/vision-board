@@ -10,7 +10,7 @@ function db() {
   if (!url) throw new Error("DATABASE_URL n'est pas configuré.");
   return neon(url);
 }
-async function ensureSchema(sql: ReturnType<typeof neon>) {
+async function ensureSchema(sql: any) {
   await sql`CREATE TABLE IF NOT EXISTS workspace_records (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     kind TEXT NOT NULL CHECK (kind IN ('client','task','project','habit','journal')),
