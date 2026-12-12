@@ -29,9 +29,3 @@ export async function DELETE() {
   response.cookies.set(cookieName, "", { httpOnly: true, path: "/", maxAge: 0 });
   return response;
 }
-export function isAuthenticated(req: NextRequest) {
-  const secret = process.env.WORKSPACE_PASSWORD;
-  if (!secret) return false;
-  const token = req.cookies.get(cookieName)?.value ?? "";
-  return safeEqual(token, sessionToken(secret));
-}
