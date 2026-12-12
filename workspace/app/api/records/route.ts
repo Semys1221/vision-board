@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { isAuthenticated } from "../auth/route";
+import { isAuthenticated } from "../../../lib/auth";
 
 export const runtime = "nodejs";
 type Kind = "client" | "task" | "project" | "habit" | "journal";
