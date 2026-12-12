@@ -33,7 +33,6 @@ export async function GET(req: NextRequest) {
   }
 }
 export async function POST(req: NextRequest) {
-  if (!isAuthenticated(req)) return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   try {
     const body = await req.json();
     const sql = db(); await ensureSchema(sql);
