@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Activity, ArrowUpRight, BookOpen, CalendarDays, Check, CheckCircle2, FolderKanban, Heart, LayoutDashboard, Plus, Search, Sparkles, Sun, Users, X } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpen, CalendarDays, Check, CheckCircle2, CircleHelp, FolderKanban, Heart, LayoutDashboard, Plus, Search, Sparkles, Sun, Users, X } from "lucide-react";
 
 type Kind = "client" | "task" | "project" | "habit" | "journal";
 type RecordItem = { id:string; kind:Kind; title:string; status:string; priority:string; due_date?:string|null; payload:Record<string,string>; created_at:string };
