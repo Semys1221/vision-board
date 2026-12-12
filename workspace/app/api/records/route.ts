@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { isAuthenticated } from "../../../lib/auth";
 
 export const runtime = "nodejs";
 type Kind = "client" | "task" | "project" | "habit" | "journal";
@@ -25,7 +24,6 @@ async function ensureSchema(sql: any) {
   await sql`CREATE INDEX IF NOT EXISTS workspace_records_kind_idx ON workspace_records(kind)`;
 }
 export async function GET(req: NextRequest) {
-  if (!isAuthenticated(req)) return NextResponse.json({ error: "Non autorisé." }, { status: 401 });
   try {
     const sql = db(); await ensureSchema(sql);
     const rows = await sql`SELECT id, kind, title, status, priority, due_date, payload, created_at, updated_at FROM workspace_records ORDER BY created_at DESC`;
